@@ -1,0 +1,66 @@
+
+
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Pro-Tasks Ingénieur</title>
+    <link rel="stylesheet" href="style.css">
+    <link rel="manifest" href="manifest.json">
+    <!-- Bibliothèques externes -->
+    <script src="https://cdnjs.cloudflare.com"></script>
+    <script src="https://cdn.jsdelivr.net"></script>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>Mes Projets</h1>
+            <button id="darkModeToggle" onclick="toggleDarkMode()">🌓 Mode</button>
+        </div>
+        
+        <div class="input-group">
+            <input type="text" id="taskInput" placeholder="Nom de la tâche...">
+            <div class="row">
+                <select id="categoryInput">
+                    <option value="Études">🎓 Études</option>
+                    <option value="Génie Élec">⚡ Génie Élec</option>
+                    <option value="Génie Énerg">🔥 Génie Énerg</option>
+                    <option value="Perso">🏠 Perso</option>
+                </select>
+                <select id="priorityInput">
+                    <option value="1">🔴 Haute</option>
+                    <option value="2">🟡 Moyenne</option>
+                    <option value="3">🔵 Basse</option>
+                </select>
+            </div>
+            <input type="date" id="dateInput">
+            <button class="add-btn" onclick="addTask()">Ajouter la tâche</button>
+        </div>
+
+        <div class="filters">
+            <button onclick="setFilter('Toutes')" class="filter-btn active">Toutes</button>
+            <button onclick="setFilter('Génie Élec')" class="filter-btn">⚡ Élec</button>
+            <button onclick="setFilter('Génie Énerg')" class="filter-btn">🔥 Énerg</button>
+            <button onclick="setFilter('Études')" class="filter-btn">🎓 Études</button>
+        </div>
+
+        <div class="stats-container">
+            <div class="progress-bar"><div id="progressFill" class="progress-fill"></div></div>
+            <p id="statsText">0% complété</p>
+        </div>
+
+        <div class="chart-container">
+            <canvas id="categoryChart"></canvas>
+        </div>
+
+        <div class="actions">
+            <button onclick="exportPDF()" class="pdf-btn">📄 Exporter en PDF</button>
+            <button onclick="resetAll()" class="reset-btn">🗑️ Tout effacer</button>
+        </div>
+
+        <ul id="taskList"></ul>
+    </div>
+    <script src="script.js"></script>
+</body>
+</html>

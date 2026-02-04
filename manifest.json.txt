@@ -1,0 +1,11 @@
+
+
+{
+  "short_name": "ProTasks",
+  "name": "Gestion Tâches Ingénieur",
+  "start_url": ".",
+  "display": "standalone",
+  "theme_color": "#27ae60",
+  "background_color": "#ffffff",
+  "icons": [{ "src": "https://cdn-icons-png.flaticon.com", "sizes": "512x512", "type": "image/png" }]
+}

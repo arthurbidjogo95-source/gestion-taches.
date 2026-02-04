@@ -1,0 +1,107 @@
+
+
+let tasks = JSON.parse(localStorage.getItem('proTasks')) || [];
+let isDark = localStorage.getItem('darkMode') === 'true';
+let currentFilter = 'Toutes';
+let myChart = null;
+
+if (isDark) document.body.setAttribute('data-theme', 'dark');
+
+function addTask() {
+    const text = document.getElementById('taskInput').value;
+    const priority = document.getElementById('priorityInput').value;
+    const category = document.getElementById('categoryInput').value;
+    const date = document.getElementById('dateInput').value;
+
+    if (!text || !date) return alert("Nom et date requis !");
+
+    tasks.push({ text, priority: parseInt(priority), category, date, id: Date.now(), completed: false });
+    save();
+    document.getElementById('taskInput').value = '';
+}
+
+function save() {
+    tasks.sort((a, b) => (a.completed - b.completed) || (new Date(a.date) - new Date(b.date)) || (a.priority - b.priority));
+    localStorage.setItem('proTasks', JSON.stringify(tasks));
+    localStorage.setItem('darkMode', isDark);
+    render();
+    updateChart();
+}
+
+function render() {
+    const list = document.getElementById('taskList');
+    list.innerHTML = '';
+    const today = new Date().toISOString().split('T')[0];
+
+    const filtered = currentFilter === 'Toutes' ? tasks : tasks.filter(t => t.category === currentFilter);
+
+    filtered.forEach(t => {
+        const isLate = t.date < today && !t.completed;
+        const li = document.createElement('li');
+        li.className = `prio-${t.priority} ${isLate ? 'late' : ''}`;
+        li.innerHTML = `
+            <input type="checkbox" ${t.completed ? 'checked' : ''} onclick="toggleComplete(${t.id})">
+            <div style="margin-left:10px; flex:1;">
+                <strong style="${t.completed ? 'text-decoration:line-through;opacity:0.6' : ''}">${t.text}</strong>
+                <br><small>${t.category} | 📅 ${t.date} ${isLate ? '⚠️' : ''}</small>
+            </div>
+            <button class="delete-btn" onclick="deleteTask(${t.id})">✕</button>
+        `;
+        list.appendChild(li);
+    });
+    updateStats();
+}
+
+function toggleComplete(id) {
+    const task = tasks.find(t => t.id === id);
+    task.completed = !task.completed;
+    save();
+}
+
+function deleteTask(id) {
+    tasks = tasks.filter(t => t.id !== id);
+    save();
+}
+
+function setFilter(cat) {
+    currentFilter = cat;
+    document.querySelectorAll('.filter-btn').forEach(b => b.classList.toggle('active', b.innerText.includes(cat) || (cat==='Toutes' && b.innerText==='Toutes')));
+    render();
+}
+
+function updateStats() {
+    const done = tasks.filter(t => t.completed).length;
+    const percent = tasks.length ? Math.round((done / tasks.length) * 100) : 0;
+    document.getElementById('progressFill').style.width = percent + "%";
+    document.getElementById('statsText').innerText = `${done}/${tasks.length} terminées (${percent}%)`;
+}
+
+function updateChart() {
+    const ctx = document.getElementById('categoryChart').getContext('2d');
+    const counts = {};
+    tasks.forEach(t => counts[t.category] = (counts[t.category] || 0) + 1);
+    const data = {
+        labels: Object.keys(counts),
+        datasets: [{ data: Object.values(counts), backgroundColor: ['#27ae60', '#e74c3c', '#3498db', '#f1c40f'] }]
+    };
+    if (myChart) { myChart.data = data; myChart.update(); }
+    else { myChart = new Chart(ctx, { type: 'pie', data: data, options: { responsive: true, maintainAspectRatio: false } }); }
+}
+
+function toggleDarkMode() {
+    isDark = !isDark;
+    document.body.setAttribute('data-theme', isDark ? 'dark' : '');
+    save();
+}
+
+function exportPDF() {
+    const element = document.getElementById('taskList');
+    html2pdf().from(element).set({ filename: 'Projets_Ingenieur.pdf', margin: 10 }).save();
+}
+
+function resetAll() {
+    if (confirm("Tout effacer ?")) { tasks = []; save(); }
+}
+
+render();
+updateChart();
